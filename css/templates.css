@@ -1,0 +1,704 @@
+/* =========================================================
+   Resume Templates — Plain Classic (No Color) & Modern Color
+   ========================================================= */
+
+/* Base Sheet Size (A4 default: 210mm x 297mm = ~794px x 1123px at 96dpi) */
+.resume-sheet {
+  width: 794px;
+  min-height: 1123px;
+  background: #ffffff;
+  color: #111111;
+  box-sizing: border-box;
+  position: relative;
+  text-align: left;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.resume-sheet.paper-letter {
+  width: 816px;
+  min-height: 1056px;
+}
+
+.resume-sheet h1,
+.resume-sheet h2,
+.resume-sheet h3,
+.resume-sheet h4,
+.resume-sheet p,
+.resume-sheet ul {
+  margin: 0;
+  padding: 0;
+}
+
+.resume-sheet a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.resume-empty-placeholder {
+  padding: 90px 56px;
+  text-align: center;
+  color: #64748b;
+  font-family: "Inter", sans-serif;
+}
+
+.resume-empty-placeholder h3 {
+  font-size: 1.25rem;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.resume-empty-placeholder p {
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   TEMPLATE 1: PLAIN CLASSIC (Strictly No Colors / B&W)
+   ========================================================= */
+.resume-plain {
+  font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+  padding: 46px 52px;
+  color: #111111;
+  background: #ffffff;
+  line-height: 1.44;
+  font-size: 13px;
+}
+
+.rp-header {
+  text-align: center;
+  padding-bottom: 14px;
+  border-bottom: 1.8px solid #111111;
+  margin-bottom: 18px;
+}
+
+.rp-name {
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #000000;
+  line-height: 1.15;
+}
+
+.rp-title {
+  font-size: 13.5px;
+  font-weight: 400;
+  font-style: italic;
+  color: #222222;
+  margin-top: 4px;
+}
+
+.rp-contact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 14px;
+  margin-top: 9px;
+  font-size: 11.5px;
+  color: #222222;
+  font-family: "Inter", Arial, sans-serif;
+}
+
+.rp-contact-item {
+  position: relative;
+}
+
+.rp-contact-item:not(:last-child)::after {
+  content: "|";
+  position: absolute;
+  right: -9px;
+  color: #777777;
+}
+
+.rp-section {
+  margin-bottom: 16px;
+}
+
+.rp-section:last-child {
+  margin-bottom: 0;
+}
+
+.rp-section-title {
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #000000;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #333333;
+  margin-bottom: 9px;
+}
+
+.rp-summary {
+  font-size: 12.6px;
+  color: #1a1a1a;
+  line-height: 1.54;
+}
+
+.rp-entry {
+  margin-bottom: 12px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.rp-entry:last-child {
+  margin-bottom: 0;
+}
+
+.rp-entry-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.rp-entry-role {
+  font-size: 13.4px;
+  font-weight: 700;
+  color: #000000;
+}
+
+.rp-entry-date {
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 11.2px;
+  color: #333333;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rp-entry-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 1px;
+  font-size: 12.4px;
+  font-style: italic;
+  color: #222222;
+}
+
+.rp-bullets {
+  margin: 5px 0 0 18px !important;
+  padding: 0 !important;
+  list-style: disc;
+}
+
+.rp-bullets li {
+  font-size: 12.2px;
+  color: #1a1a1a;
+  margin-bottom: 2.5px;
+  line-height: 1.45;
+}
+
+.rp-skills-text {
+  font-size: 12.3px;
+  color: #1a1a1a;
+  line-height: 1.55;
+}
+
+.rp-inline-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 24px;
+  font-size: 12.2px;
+}
+
+.rp-inline-item {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.rp-inline-item strong {
+  color: #000000;
+}
+
+.rp-inline-item span {
+  color: #333333;
+}
+
+/* =========================================================
+   TEMPLATE 2: MODERN COLOR (Attractive Colorful Two-Column)
+   ========================================================= */
+.resume-colorful {
+  --rc-primary: #1d4ed8;
+  --rc-dark: #0f2557;
+  --rc-accent: #0ea5e9;
+  --rc-soft: #eff6ff;
+  --rc-soft-border: #bfdbfe;
+  --rc-sidebar-bg-1: #0f2557;
+  --rc-sidebar-bg-2: #1e40af;
+  --rc-badge-text: #1e3a8a;
+
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  display: grid;
+  grid-template-columns: 256px 1fr;
+  min-height: 1123px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 12.3px;
+  line-height: 1.45;
+}
+
+.resume-colorful.paper-letter {
+  min-height: 1056px;
+}
+
+/* Theme variants */
+.resume-colorful[data-theme="indigo"] {
+  --rc-primary: #4338ca;
+  --rc-dark: #1e1b4b;
+  --rc-accent: #ec4899;
+  --rc-soft: #eef2ff;
+  --rc-soft-border: #c7d2fe;
+  --rc-sidebar-bg-1: #1e1b4b;
+  --rc-sidebar-bg-2: #4338ca;
+  --rc-badge-text: #3730a3;
+}
+
+.resume-colorful[data-theme="emerald"] {
+  --rc-primary: #0f766e;
+  --rc-dark: #064e3b;
+  --rc-accent: #10b981;
+  --rc-soft: #ecfdf5;
+  --rc-soft-border: #a7f3d0;
+  --rc-sidebar-bg-1: #064e3b;
+  --rc-sidebar-bg-2: #0f766e;
+  --rc-badge-text: #065f46;
+}
+
+.resume-colorful[data-theme="violet"] {
+  --rc-primary: #6d28d9;
+  --rc-dark: #2e1065;
+  --rc-accent: #f59e0b;
+  --rc-soft: #f5f3ff;
+  --rc-soft-border: #ddd6fe;
+  --rc-sidebar-bg-1: #2e1065;
+  --rc-sidebar-bg-2: #6d28d9;
+  --rc-badge-text: #5b21b6;
+}
+
+/* Sidebar */
+.rc-sidebar {
+  background: linear-gradient(170deg, var(--rc-sidebar-bg-1) 0%, var(--rc-sidebar-bg-2) 100%);
+  color: #f8fafc;
+  padding: 34px 22px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.rc-sidebar::before {
+  content: "";
+  position: absolute;
+  top: -64px;
+  right: -54px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.rc-sidebar::after {
+  content: "";
+  position: absolute;
+  bottom: -80px;
+  left: -60px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: var(--rc-accent);
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.rc-avatar-wrap {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.rc-avatar {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  border: 3.5px solid var(--rc-accent);
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+.rc-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rc-side-section {
+  position: relative;
+  z-index: 1;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.rc-side-title {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 10.6px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid var(--rc-accent);
+}
+
+.rc-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rc-contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(248, 250, 252, 0.92);
+  word-break: break-word;
+  line-height: 1.35;
+}
+
+.rc-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.rc-skills-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rc-skill-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-size: 10.6px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.rc-lang-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.18);
+  font-size: 11.2px;
+}
+
+.rc-lang-item:last-child {
+  border-bottom: 0;
+}
+
+.rc-lang-level {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--rc-accent);
+  color: #ffffff;
+}
+
+.rc-cert-item {
+  margin-bottom: 9px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.rc-cert-item:last-child {
+  margin-bottom: 0;
+}
+
+.rc-cert-name {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.rc-cert-meta {
+  color: rgba(248, 250, 252, 0.78);
+  font-size: 10.4px;
+  margin-top: 1px;
+}
+
+/* Main Column */
+.rc-main {
+  padding: 34px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: #ffffff;
+}
+
+.rc-hero {
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--rc-soft-border);
+  position: relative;
+}
+
+.rc-hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 82px;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--rc-primary), var(--rc-accent));
+}
+
+.rc-name {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 31px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--rc-dark);
+  line-height: 1.08;
+}
+
+.rc-role {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--rc-soft);
+  border: 1px solid var(--rc-soft-border);
+  color: var(--rc-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.rc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rc-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--rc-dark);
+}
+
+.rc-section-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--rc-primary), var(--rc-accent));
+  flex-shrink: 0;
+}
+
+.rc-summary-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--rc-soft);
+  border-left: 4px solid var(--rc-primary);
+  font-size: 12px;
+  color: #334155;
+  line-height: 1.54;
+}
+
+.rc-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rc-entry {
+  position: relative;
+  padding-left: 16px;
+  border-left: 2px solid var(--rc-soft-border);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.rc-entry::before {
+  content: "";
+  position: absolute;
+  left: -5.5px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--rc-accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px var(--rc-primary);
+}
+
+.rc-entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.rc-entry-role {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.rc-date-pill {
+  font-size: 10.2px;
+  font-weight: 700;
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  background: var(--rc-soft);
+  color: var(--rc-badge-text);
+  border: 1px solid var(--rc-soft-border);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rc-entry-sub {
+  font-size: 11.6px;
+  font-weight: 600;
+  color: var(--rc-primary);
+  margin-top: 2px;
+}
+
+.rc-entry-sub span {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.rc-bullets {
+  margin: 5px 0 0 15px !important;
+  padding: 0 !important;
+  list-style: disc;
+}
+
+.rc-bullets li {
+  font-size: 11.6px;
+  color: #334155;
+  margin-bottom: 2.5px;
+  line-height: 1.44;
+}
+
+.rc-bullets li::marker {
+  color: var(--rc-accent);
+}
+
+.rc-project-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3.5px solid var(--rc-accent);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.rc-custom-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rc-custom-pill {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--rc-soft);
+  border: 1px solid var(--rc-soft-border);
+  color: var(--rc-dark);
+  font-size: 11.2px;
+  font-weight: 500;
+}
+
+/* =========================================================
+   PRINT / PDF EXPORT RULES
+   ========================================================= */
+#printContainer {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  #printContainer {
+    display: block !important;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+
+  #printContainer .resume-sheet {
+    width: 100% !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+
+  #printContainer .resume-colorful {
+    min-height: 297mm;
+  }
+
+  #printContainer .resume-colorful.paper-letter {
+    min-height: 279.4mm;
+  }
+
+  #printContainer .resume-plain {
+    min-height: 0;
+  }
+}

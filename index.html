@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeStudio — Modern Resume Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/templates.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="app-header no-print">
+    <div class="header-left">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-name">Resume<span>Studio</span></h1>
+          <p class="brand-tagline">Build &amp; download PDF resumes in minutes</p>
+        </div>
+      </div>
+      <span class="save-pill" id="saveStatus" title="Changes are automatically saved in your browser">
+        <span class="save-dot"></span>
+        <span>Auto-saved</span>
+      </span>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn btn-ghost" id="btnLoadSample">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        Load Sample
+      </button>
+      <button type="button" class="btn btn-ghost btn-danger-ghost" id="btnClearAll">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6M14 11v6"/>
+        </svg>
+        Clear
+      </button>
+      <button type="button" class="btn btn-ghost" id="btnOpenAuth">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        Sign In
+      </button>
+      <div class="user-menu" id="userMenu" hidden>
+        <span class="user-avatar" id="userAvatar" aria-hidden="true">U</span>
+        <span class="user-email" id="userEmail"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSignOut">Sign Out</button>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnGenerateTop">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.912 5.813L20 10.75l-4.95 3.637L16.82 20 12 16.588 7.18 20l1.77-5.613L4 10.75l6.088-1.937L12 3z"/>
+        </svg>
+        Generate Resume
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Mode Switcher -->
+  <div class="mobile-tabs no-print" role="tablist" aria-label="Workspace view">
+    <button type="button" class="mobile-tab active" data-mobile-view="editor" role="tab" aria-selected="true">Edit Details</button>
+    <button type="button" class="mobile-tab" data-mobile-view="preview" role="tab" aria-selected="false">Live Preview</button>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="workspace no-print" id="workspace" data-mobile-view="editor">
+    <!-- Left Editor Column -->
+    <section class="editor-pane" aria-label="Resume details editor">
+      <!-- Completion Meter & Section Nav -->
+      <div class="editor-top-card">
+        <div class="progress-row">
+          <div>
+            <p class="progress-label">Profile completeness</p>
+            <p class="progress-hint" id="progressHint">Add your details to build your resume</p>
+          </div>
+          <span class="progress-pct" id="progressPct">0%</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        </div>
+
+        <nav class="section-nav" id="sectionNav" aria-label="Resume sections">
+          <button type="button" class="nav-chip active" data-section="personal">Personal</button>
+          <button type="button" class="nav-chip" data-section="summary">Summary</button>
+          <button type="button" class="nav-chip" data-section="experience">Experience</button>
+          <button type="button" class="nav-chip" data-section="education">Education</button>
+          <button type="button" class="nav-chip" data-section="skills">Skills</button>
+          <button type="button" class="nav-chip" data-section="projects">Projects</button>
+          <button type="button" class="nav-chip" data-section="extras">More</button>
+        </nav>
+      </div>
+
+      <!-- Form Sections -->
+      <form id="resumeForm" class="editor-form" autocomplete="on" novalidate>
+        <!-- Template Choice Card inside Editor -->
+        <div class="form-card template-card">
+          <div class="card-header">
+            <div>
+              <h2>Choose Resume Style</h2>
+              <p class="card-subtitle">Pick between a plain no-color resume or a modern colorful design. You can switch anytime.</p>
+            </div>
+          </div>
+          <div class="template-picker" role="radiogroup" aria-label="Resume template selection">
+            <label class="template-option" data-template-card="plain">
+              <input type="radio" name="template" value="plain" />
+              <div class="mini-thumb mini-thumb-plain" aria-hidden="true">
+                <div class="mt-head-center"></div>
+                <div class="mt-line-short"></div>
+                <div class="mt-divider"></div>
+                <div class="mt-section"></div>
+                <div class="mt-line"></div>
+                <div class="mt-line w80"></div>
+                <div class="mt-section"></div>
+                <div class="mt-line"></div>
+                <div class="mt-line w65"></div>
+              </div>
+              <div class="template-meta">
+                <div class="template-title-row">
+                  <strong>Plain Classic</strong>
+                  <span class="tag tag-mono">No Color</span>
+                </div>
+                <p>Clean black &amp; white, single-column ATS-friendly layout.</p>
+              </div>
+              <span class="template-check" aria-hidden="true">✓</span>
+            </label>
+
+            <label class="template-option selected" data-template-card="colorful">
+              <input type="radio" name="template" value="colorful" checked />
+              <div class="mini-thumb mini-thumb-colorful" aria-hidden="true">
+                <div class="mt-sidebar">
+                  <div class="mt-avatar"></div>
+                  <div class="mt-sb-line"></div>
+                  <div class="mt-sb-line w70"></div>
+                  <div class="mt-sb-chips">
+                    <span></span><span></span><span></span>
+                  </div>
+                </div>
+                <div class="mt-main">
+                  <div class="mt-banner"></div>
+                  <div class="mt-accent-bar"></div>
+                  <div class="mt-line"></div>
+                  <div class="mt-line w80"></div>
+                  <div class="mt-accent-bar"></div>
+                  <div class="mt-line"></div>
+                  <div class="mt-line w65"></div>
+                </div>
+              </div>
+              <div class="template-meta">
+                <div class="template-title-row">
+                  <strong>Modern Color</strong>
+                  <span class="tag tag-color">Colorful</span>
+                </div>
+                <p>Attractive two-column layout with rich accent colors &amp; badges.</p>
+              </div>
+              <span class="template-check" aria-hidden="true">✓</span>
+            </label>
+          </div>
+
+          <!-- Accent Palette Switcher (shown for Modern Color) -->
+          <div class="palette-bar" id="paletteBar">
+            <span class="palette-label">Color theme:</span>
+            <div class="swatch-group" id="swatchGroup" role="radiogroup" aria-label="Accent color theme"></div>
+          </div>
+        </div>
+
+        <!-- 1. Personal Details -->
+        <section class="form-card active-section" data-panel="personal">
+          <div class="card-header">
+            <div>
+              <h2>Personal Details</h2>
+              <p class="card-subtitle">Start with your contact information and headline.</p>
+            </div>
+          </div>
+
+          <div class="photo-row">
+            <div class="photo-preview" id="photoPreview">
+              <span id="photoInitials">JS</span>
+              <img id="photoImg" alt="Profile preview" hidden />
+            </div>
+            <div class="photo-controls">
+              <p class="photo-title">Profile Photo <span class="optional-badge">Optional • Modern Color only</span></p>
+              <p class="field-hint">Displayed on the Modern Color template. Automatically hidden on Plain Classic.</p>
+              <div class="photo-buttons">
+                <label class="btn btn-secondary btn-sm">
+                  Upload Photo
+                  <input type="file" id="photoInput" accept="image/*" hidden />
+                </label>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnRemovePhoto" hidden>Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field-group">
+              <label for="fullName">Full Name <span class="req">*</span></label>
+              <input type="text" id="fullName" data-bind="personal.fullName" placeholder="e.g., Aarav Sharma" />
+            </div>
+            <div class="field-group">
+              <label for="jobTitle">Professional Title / Role <span class="req">*</span></label>
+              <input type="text" id="jobTitle" data-bind="personal.jobTitle" placeholder="e.g., Full-Stack Software Engineer" />
+            </div>
+            <div class="field-group">
+              <label for="email">Email Address <span class="req">*</span></label>
+              <input type="email" id="email" data-bind="personal.email" placeholder="e.g., aarav.sharma@email.com" />
+            </div>
+            <div class="field-group">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" data-bind="personal.phone" placeholder="e.g., +91 98765 43210" />
+            </div>
+            <div class="field-group">
+              <label for="location">Location</label>
+              <input type="text" id="location" data-bind="personal.location" placeholder="e.g., Bengaluru, India" />
+            </div>
+            <div class="field-group">
+              <label for="website">Portfolio / Website</label>
+              <input type="url" id="website" data-bind="personal.website" placeholder="e.g., aaravsharma.dev" />
+            </div>
+            <div class="field-group">
+              <label for="linkedin">LinkedIn</label>
+              <input type="text" id="linkedin" data-bind="personal.linkedin" placeholder="e.g., linkedin.com/in/aaravsharma" />
+            </div>
+            <div class="field-group">
+              <label for="github">GitHub</label>
+              <input type="text" id="github" data-bind="personal.github" placeholder="e.g., github.com/aaravsharma" />
+            </div>
+          </div>
+          <div class="section-footer">
+            <span></span>
+            <button type="button" class="btn btn-secondary btn-sm" data-next="summary">Next: Summary →</button>
+          </div>
+        </section>
+
+        <!-- 2. Summary -->
+        <section class="form-card" data-panel="summary">
+          <div class="card-header">
+            <div>
+              <h2>Professional Summary</h2>
+              <p class="card-subtitle">Write 2–4 impactful sentences highlighting your strengths, experience, and goals.</p>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="summary">Summary / Objective</label>
+            <textarea
+              id="summary"
+              rows="5"
+              data-bind="summary"
+              placeholder="Results-driven software engineer with 4+ years of experience designing scalable web applications..."
+            ></textarea>
+            <div class="field-meta">
+              <span class="field-hint">Tip: Focus on measurable outcomes and core skills tailored to your target role.</span>
+              <span class="char-count" id="summaryCount">0 chars</span>
+            </div>
+          </div>
+          <div class="section-footer">
+            <button type="button" class="btn btn-ghost btn-sm" data-next="personal">← Personal</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-next="experience">Next: Experience →</button>
+          </div>
+        </section>
+
+        <!-- 3. Work Experience -->
+        <section class="form-card" data-panel="experience">
+          <div class="card-header">
+            <div>
+              <h2>Work Experience</h2>
+              <p class="card-subtitle">Add your roles starting from the most recent. Put each achievement on a new line.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddExperience">+ Add Role</button>
+          </div>
+          <div class="repeater-list" id="experienceList"></div>
+          <div class="section-footer">
+            <button type="button" class="btn btn-ghost btn-sm" data-next="summary">← Summary</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-next="education">Next: Education →</button>
+          </div>
+        </section>
+
+        <!-- 4. Education -->
+        <section class="form-card" data-panel="education">
+          <div class="card-header">
+            <div>
+              <h2>Education</h2>
+              <p class="card-subtitle">Include your degrees, diplomas, institutions, and optional GPA or honors.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddEducation">+ Add Education</button>
+          </div>
+          <div class="repeater-list" id="educationList"></div>
+          <div class="section-footer">
+            <button type="button" class="btn btn-ghost btn-sm" data-next="experience">← Experience</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-next="skills">Next: Skills →</button>
+          </div>
+        </section>
+
+        <!-- 5. Skills -->
+        <section class="form-card" data-panel="skills">
+          <div class="card-header">
+            <div>
+              <h2>Skills</h2>
+              <p class="card-subtitle">Type a skill and press Enter (or comma) to add it as a badge.</p>
+            </div>
+          </div>
+
+          <div class="skill-input-row">
+            <input
+              type="text"
+              id="skillInput"
+              placeholder="e.g., JavaScript, React, SQL, Project Management..."
+              aria-label="Add a skill"
+            />
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddSkill">Add Skill</button>
+          </div>
+          <p class="field-hint" style="margin-top: 6px;">Tip: You can paste multiple skills separated by commas.</p>
+
+          <div class="skill-chips-editor" id="skillChipsEditor"></div>
+
+          <div class="quick-skills">
+            <span class="quick-skills-label">Quick add:</span>
+            <button type="button" class="quick-chip" data-quick-skill="Communication">+ Communication</button>
+            <button type="button" class="quick-chip" data-quick-skill="Leadership">+ Leadership</button>
+            <button type="button" class="quick-chip" data-quick-skill="Problem Solving">+ Problem Solving</button>
+            <button type="button" class="quick-chip" data-quick-skill="TypeScript">+ TypeScript</button>
+            <button type="button" class="quick-chip" data-quick-skill="Python">+ Python</button>
+            <button type="button" class="quick-chip" data-quick-skill="SQL">+ SQL</button>
+          </div>
+
+          <div class="section-footer">
+            <button type="button" class="btn btn-ghost btn-sm" data-next="education">← Education</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-next="projects">Next: Projects →</button>
+          </div>
+        </section>
+
+        <!-- 6. Projects -->
+        <section class="form-card" data-panel="projects">
+          <div class="card-header">
+            <div>
+              <h2>Projects</h2>
+              <p class="card-subtitle">Highlight personal, academic, or freelance projects that show your impact.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddProject">+ Add Project</button>
+          </div>
+          <div class="repeater-list" id="projectsList"></div>
+          <div class="section-footer">
+            <button type="button" class="btn btn-ghost btn-sm" data-next="skills">← Skills</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-next="extras">Next: More →</button>
+          </div>
+        </section>
+
+        <!-- 7. Certifications, Languages & Custom Section -->
+        <section class="form-card" data-panel="extras">
+          <div class="card-header">
+            <div>
+              <h2>Certifications &amp; Awards</h2>
+              <p class="card-subtitle">Optional credentials, licenses, or honors.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddCert">+ Add Certification</button>
+          </div>
+          <div class="repeater-list" id="certificationsList"></div>
+
+          <hr class="card-divider" />
+
+          <div class="card-header">
+            <div>
+              <h2>Languages</h2>
+              <p class="card-subtitle">Spoken or written languages and your proficiency.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddLanguage">+ Add Language</button>
+          </div>
+          <div class="repeater-list" id="languagesList"></div>
+
+          <hr class="card-divider" />
+
+          <div class="card-header">
+            <div>
+              <h2>Custom Section</h2>
+              <p class="card-subtitle">Add anything else — Volunteering, Publications, Interests, or References.</p>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="customTitle">Section Heading</label>
+            <input type="text" id="customTitle" data-bind="customSection.title" placeholder="e.g., Volunteering or Interests" />
+          </div>
+          <div class="field-group" style="margin-top: 12px;">
+            <label for="customItems">Details (one item per line)</label>
+            <textarea
+              id="customItems"
+              rows="4"
+              data-bind="customSection.content"
+              placeholder="Mentor at Code Club (2024–Present)&#10;Open-source contributor to developer tools&#10;Marathon running &amp; technical blogging"
+            ></textarea>
+          </div>
+
+          <div class="section-footer">
+            <button type="button" class="btn btn-ghost btn-sm" data-next="projects">← Projects</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnGenerateBottom">Generate Resume →</button>
+          </div>
+        </section>
+
+        <!-- Sticky Bottom Generate Bar inside Editor -->
+        <div class="editor-cta-bar">
+          <div class="cta-info">
+            <strong id="ctaTemplateLabel">Modern Color selected</strong>
+            <span>Ready to inspect &amp; download as PDF</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg" id="btnGenerateSticky">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <path d="M9 15l2 2 4-4"/>
+            </svg>
+            Generate Resume
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right Live Preview Column -->
+    <aside class="preview-pane" aria-label="Live resume preview">
+      <div class="preview-toolbar">
+        <div class="preview-switch" role="group" aria-label="Quick switch template">
+          <button type="button" class="switch-pill" data-quick-template="plain">Plain (No Color)</button>
+          <button type="button" class="switch-pill active" data-quick-template="colorful">Modern Color</button>
+        </div>
+        <div class="preview-right-tools">
+          <div class="zoom-controls" aria-label="Preview zoom">
+            <button type="button" class="icon-btn" id="btnZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+            <span class="zoom-label" id="zoomLabel">Fit</span>
+            <button type="button" class="icon-btn" id="btnZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadQuick" title="Download PDF (Sign in required)">
+            <svg data-pdf-lock-icon width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <svg data-pdf-download-icon hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="preview-stage" id="previewStage">
+        <div class="preview-scale-wrap" id="previewScaleWrap">
+          <div class="resume-sheet-host" id="livePreviewHost"></div>
+        </div>
+      </div>
+      <p class="preview-footnote">Live preview updates as you type. Click <strong>Generate Resume</strong> for full view &amp; PDF download.</p>
+    </aside>
+  </main>
+
+  <!-- Generated Resume Modal / Full View -->
+  <div class="generated-overlay no-print" id="generatedOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="generatedTitle">
+    <div class="generated-topbar">
+      <div class="gen-left">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnBackToEdit">
+          ← Edit Details
+        </button>
+        <div class="gen-heading">
+          <span class="gen-badge">✓ Ready</span>
+          <h2 id="generatedTitle">Your Resume Is Generated</h2>
+        </div>
+      </div>
+
+      <div class="gen-center">
+        <div class="preview-switch preview-switch-lg" role="group" aria-label="Switch generated template">
+          <button type="button" class="switch-pill" data-gen-template="plain">Plain Classic (No Color)</button>
+          <button type="button" class="switch-pill active" data-gen-template="colorful">Modern Color</button>
+        </div>
+        <div class="gen-swatches" id="genSwatchGroup" aria-label="Color theme"></div>
+      </div>
+
+      <div class="gen-right">
+        <select id="paperSizeSelect" class="paper-select" aria-label="Paper size">
+          <option value="a4">A4 (Standard)</option>
+          <option value="letter">US Letter</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="btnDownloadPdf">
+          <svg data-pdf-lock-icon width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <svg data-pdf-download-icon hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download PDF
+        </button>
+      </div>
+    </div>
+
+    <div class="generated-tip">
+      <span><strong>Cloud PDF Export:</strong> Click <em>Download PDF</em> to save a PDF to your device and back it up to Supabase.</span>
+      <span id="generatedAuthNote" class="gen-auth-note">• Free account sign-in required to download</span>
+    </div>
+
+    <div class="generated-scroll">
+      <div class="generated-paper-wrap">
+        <div class="resume-sheet-host" id="generatedPreviewHost"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authentication Modal (Supabase Email Auth) -->
+  <div class="auth-overlay no-print" id="authOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-modal">
+      <button type="button" class="auth-close" id="btnCloseAuth" aria-label="Close sign in dialog">×</button>
+
+      <div class="auth-brand-row">
+        <span class="auth-lock-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </span>
+        <div>
+          <h2 id="authTitle">Sign in to your account</h2>
+          <p id="authSubtitle">Editing &amp; previewing are free. Sign in to download your PDF resume.</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Authentication mode">
+        <button type="button" class="auth-tab active" data-auth-tab="signin" role="tab" aria-selected="true">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <div class="auth-alert" id="authAlert" hidden role="alert"></div>
+
+      <!-- Sign In Form -->
+      <form id="formSignin" class="auth-form" novalidate>
+        <div class="field-group">
+          <label for="authSigninEmail">Email Address</label>
+          <input type="email" id="authSigninEmail" autocomplete="email" placeholder="you@example.com" required />
+        </div>
+        <div class="field-group">
+          <div class="auth-label-row">
+            <label for="authSigninPassword">Password</label>
+            <button type="button" class="auth-link" id="btnForgotLink">Forgot password?</button>
+          </div>
+          <div class="auth-pw-wrap">
+            <input type="password" id="authSigninPassword" autocomplete="current-password" placeholder="Enter your password" required />
+            <button type="button" class="auth-pw-toggle" data-toggle-pw="authSigninPassword">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg auth-submit">Sign In &amp; Continue</button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="formSignup" class="auth-form" hidden novalidate>
+        <div class="field-group">
+          <label for="authSignupName">Full Name <span class="optional-inline">(optional)</span></label>
+          <input type="text" id="authSignupName" autocomplete="name" placeholder="e.g., Jatin Sharma" />
+        </div>
+        <div class="field-group">
+          <label for="authSignupEmail">Email Address</label>
+          <input type="email" id="authSignupEmail" autocomplete="email" placeholder="you@example.com" required />
+        </div>
+        <div class="field-group">
+          <label for="authSignupPassword">Password</label>
+          <div class="auth-pw-wrap">
+            <input type="password" id="authSignupPassword" autocomplete="new-password" placeholder="At least 6 characters" required />
+            <button type="button" class="auth-pw-toggle" data-toggle-pw="authSignupPassword">Show</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="authSignupConfirm">Confirm Password</label>
+          <input type="password" id="authSignupConfirm" autocomplete="new-password" placeholder="Re-enter your password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg auth-submit">Create Free Account</button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="formForgot" class="auth-form" hidden novalidate>
+        <div class="field-group">
+          <label for="authForgotEmail">Account Email Address</label>
+          <input type="email" id="authForgotEmail" autocomplete="email" placeholder="you@example.com" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg auth-submit">Send Reset Link</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnBackToSignin">← Back to Sign In</button>
+      </form>
+
+      <!-- Reset Password Form -->
+      <form id="formReset" class="auth-form" hidden novalidate>
+        <div class="field-group">
+          <label for="authResetPassword">New Password</label>
+          <div class="auth-pw-wrap">
+            <input type="password" id="authResetPassword" autocomplete="new-password" placeholder="At least 6 characters" required />
+            <button type="button" class="auth-pw-toggle" data-toggle-pw="authResetPassword">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg auth-submit">Update Password</button>
+      </form>
+
+      <!-- Email Verification Notice -->
+      <div id="authVerifyPanel" class="auth-verify" hidden>
+        <div class="auth-verify-icon" aria-hidden="true">✉️</div>
+        <p>We sent a confirmation link to <strong id="verifyEmailText">your email</strong>. Open it to verify your account, then sign in to download your PDF.</p>
+        <button type="button" class="btn btn-primary auth-submit" id="btnVerifyToSignin">I've Verified — Sign In</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnResendVerify">Resend Verification Email</button>
+      </div>
+
+      <p class="auth-footnote">Secured by Supabase Auth. Once signed in, your form data &amp; PDFs are saved to Supabase.</p>
+    </div>
+  </div>
+
+  <!-- Dedicated Print Target (only visible when printing / saving as PDF) -->
+  <div id="printContainer" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Scripts (pinned Supabase JS v2 + html2pdf.js + classic defer so file:// opening works too) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/templates.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/cloud.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
