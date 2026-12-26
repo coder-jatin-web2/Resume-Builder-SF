@@ -1,4 +1,4 @@
-const CACHE_NAME = "resumestudio-pwa-v2";
+const CACHE_NAME = "resumestudio-pwa-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const APP_SHELL = [
   "./js/auth.js",
   "./js/cloud.js",
   "./js/app.js",
+  "./assets/logo.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",

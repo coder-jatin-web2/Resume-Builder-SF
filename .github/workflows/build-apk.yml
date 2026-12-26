@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html manifest.webmanifest sw.js www/
-          cp -r css js icons www/
+          cp -r css js icons assets www/
 
       - name: Initialize Capacitor Android project
         env:
@@ -96,18 +96,18 @@ jobs:
             );
           '
 
-      - name: Apply custom ResumeStudio launcher icons
+      - name: Apply custom ResumeStudio launcher icons and splash
         run: |
           python3 -m pip install --quiet Pillow
           python3 - <<'PY'
-          import os
+          import os, glob
           from PIL import Image, ImageDraw
 
           res_dir = "android/app/src/main/res"
-          base_icon = Image.open("icons/icon-512.png").convert("RGBA")
-          maskable = Image.open("icons/icon-maskable-512.png").convert("RGBA")
+          logo = Image.open("assets/logo.png").convert("RGBA")
+          splash_ref = Image.open("assets/splash.jpg").convert("RGB")
 
-          # Standard + adaptive densities
+          # Standard + adaptive launcher densities (full seamless blue bleed)
           legacy_sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -126,28 +126,57 @@ jobs:
           for folder, sz in legacy_sizes.items():
               out = os.path.join(res_dir, folder)
               os.makedirs(out, exist_ok=True)
-              resized = base_icon.resize((sz, sz), Image.LANCZOS)
-              resized.save(os.path.join(out, "ic_launcher.png"), "PNG")
+              # Rounded square launcher icon
+              resized = logo.resize((sz, sz), Image.LANCZOS)
+              rmask = Image.new("L", (sz, sz), 0)
+              r = max(8, int(sz * 0.22))
+              ImageDraw.Draw(rmask).rounded_rectangle((0, 0, sz - 1, sz - 1), radius=r, fill=255)
+              sq_img = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
+              sq_img.paste(resized, (0, 0), rmask)
+              sq_img.save(os.path.join(out, "ic_launcher.png"), "PNG")
 
-              # Circular mask for ic_launcher_round
-              mask = Image.new("L", (sz, sz), 0)
-              ImageDraw.Draw(mask).ellipse((0, 0, sz - 1, sz - 1), fill=255)
+              # Circular launcher icon
+              cmask = Image.new("L", (sz, sz), 0)
+              ImageDraw.Draw(cmask).ellipse((0, 0, sz - 1, sz - 1), fill=255)
               round_img = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
-              round_img.paste(maskable.resize((sz, sz), Image.LANCZOS), (0, 0), mask)
+              round_img.paste(resized, (0, 0), cmask)
               round_img.save(os.path.join(out, "ic_launcher_round.png"), "PNG")
 
           for folder, sz in fg_sizes.items():
               out = os.path.join(res_dir, folder)
               os.makedirs(out, exist_ok=True)
-              fg = maskable.resize((sz, sz), Image.LANCZOS)
-              fg.save(os.path.join(out, "ic_launcher_foreground.png"), "PNG")
+              logo.resize((sz, sz), Image.LANCZOS).save(os.path.join(out, "ic_launcher_foreground.png"), "PNG")
 
-          # Match adaptive icon background color to ResumeStudio blue
+          # Replace Capacitor default splash PNGs (cover-fit portrait, contain-center landscape so text never crops)
+          def fit_splash(src, tw, th):
+              sw, sh = src.size
+              if tw > th:
+                  canvas = Image.new("RGB", (tw, th), (244, 247, 253))
+                  scale = th / sh
+                  nw, nh = int(round(sw * scale)), int(round(sh * scale))
+                  resized = src.resize((nw, nh), Image.LANCZOS)
+                  canvas.paste(resized, ((tw - nw) // 2, 0))
+                  return canvas
+              scale = max(tw / sw, th / sh)
+              nw, nh = int(round(sw * scale)), int(round(sh * scale))
+              resized = src.resize((nw, nh), Image.LANCZOS)
+              left = (nw - tw) // 2
+              top = (nh - th) // 2
+              return resized.crop((left, top, left + tw, top + th))
+
+          splash_paths = glob.glob(os.path.join(res_dir, "drawable*", "splash.png"))
+          for sp in splash_paths:
+              with Image.open(sp) as cur:
+                  tw, th = cur.size
+              fit_splash(splash_ref, tw, th).save(sp, "PNG")
+
+          # Update adaptive icon background color to match blue brand
           bg_xml = os.path.join(res_dir, "values", "ic_launcher_background.xml")
           with open(bg_xml, "w", encoding="utf-8") as f:
-              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#1D4ED8</color>\n</resources>\n')
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#1652CE</color>\n</resources>\n')
 
-          print("Custom ResumeStudio launcher icons applied.")
+          # Remove XML adaptive icon v26 foreground override if any? Keep mipmap-anydpi-v26 referencing ic_launcher_foreground + ic_launcher_background!
+          print(f"Applied custom logo icons and replaced {len(splash_paths)} splash drawables.")
           PY
           npx cap sync android
 
