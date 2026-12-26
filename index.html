@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ResumeStudio — Modern Resume Builder</title>
   <meta name="theme-color" content="#1d4ed8" />
   <meta name="description" content="Build plain or modern colorful resumes and download them as PDF with cloud backup." />
@@ -85,7 +85,8 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3l1.912 5.813L20 10.75l-4.95 3.637L16.82 20 12 16.588 7.18 20l1.77-5.613L4 10.75l6.088-1.937L12 3z"/>
         </svg>
-        Generate Resume
+        <span class="gen-label-full">Generate Resume</span>
+        <span class="gen-label-short">Generate</span>
       </button>
     </div>
   </header>
@@ -94,6 +95,10 @@
   <div class="mobile-tabs no-print" role="tablist" aria-label="Workspace view">
     <button type="button" class="mobile-tab active" data-mobile-view="editor" role="tab" aria-selected="true">Edit Details</button>
     <button type="button" class="mobile-tab" data-mobile-view="preview" role="tab" aria-selected="false">Live Preview</button>
+  </div>
+  <div class="mobile-quick-actions no-print" aria-label="Quick actions">
+    <button type="button" class="btn btn-secondary btn-sm" id="btnLoadSampleMobile">Load Sample</button>
+    <button type="button" class="btn btn-ghost btn-sm btn-danger-ghost" id="btnClearAllMobile">Clear Form</button>
   </div>
 
   <!-- Main Workspace -->
@@ -528,8 +533,8 @@
       <span id="generatedAuthNote" class="gen-auth-note">• Free account sign-in required to download</span>
     </div>
 
-    <div class="generated-scroll">
-      <div class="generated-paper-wrap">
+    <div class="generated-scroll" id="generatedScroll">
+      <div class="generated-paper-wrap" id="generatedScaleWrap">
         <div class="resume-sheet-host" id="generatedPreviewHost"></div>
       </div>
     </div>

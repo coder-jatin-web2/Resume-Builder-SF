@@ -54,6 +54,8 @@
     zoomLabel: document.getElementById("zoomLabel"),
 
     generatedOverlay: document.getElementById("generatedOverlay"),
+    generatedScroll: document.getElementById("generatedScroll"),
+    generatedScaleWrap: document.getElementById("generatedScaleWrap"),
     generatedPreviewHost: document.getElementById("generatedPreviewHost"),
     paperSizeSelect: document.getElementById("paperSizeSelect"),
     printContainer: document.getElementById("printContainer"),
@@ -642,13 +644,41 @@
     el.livePreviewHost.innerHTML = html;
     if (!el.generatedOverlay.hidden) {
       el.generatedPreviewHost.innerHTML = html;
+      requestAnimationFrame(applyGeneratedScale);
     }
     requestAnimationFrame(applyPreviewScale);
   }
 
+  function applySheetScale(stageEl, wrapEl, hostEl, scaleOverride) {
+    if (!stageEl || !wrapEl || !hostEl) return 1;
+    const sheetWidth = state.paperSize === "letter" ? 816 : 794;
+    const cs = window.getComputedStyle(stageEl);
+    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const stageWidth = stageEl.clientWidth - padX;
+    if (stageWidth <= 0) return 1;
+
+    const scale = scaleOverride != null ? scaleOverride : Math.min(1, stageWidth / sheetWidth);
+    wrapEl.style.transform = `scale(${scale})`;
+    const sheet = hostEl.querySelector(".resume-sheet");
+    const sheetHeight = sheet ? sheet.offsetHeight : 1123;
+    wrapEl.style.width = `${sheetWidth}px`;
+    wrapEl.style.marginBottom = `${Math.round(sheetHeight * (scale - 1))}px`;
+    if (scale < 1) {
+      const side = `${Math.round((sheetWidth * (scale - 1)) / 2)}px`;
+      wrapEl.style.marginLeft = side;
+      wrapEl.style.marginRight = side;
+    } else {
+      wrapEl.style.marginLeft = "0";
+      wrapEl.style.marginRight = "0";
+    }
+    return scale;
+  }
+
   function applyPreviewScale() {
     const sheetWidth = state.paperSize === "letter" ? 816 : 794;
-    const stageWidth = el.previewStage.clientWidth - 36;
+    const cs = window.getComputedStyle(el.previewStage);
+    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const stageWidth = el.previewStage.clientWidth - padX;
     if (stageWidth <= 0) return;
 
     let scale;
@@ -659,20 +689,12 @@
       scale = zoomMode;
       el.zoomLabel.textContent = `${Math.round(scale * 100)}%`;
     }
+    applySheetScale(el.previewStage, el.previewScaleWrap, el.livePreviewHost, scale);
+  }
 
-    el.previewScaleWrap.style.transform = `scale(${scale})`;
-    const sheet = el.livePreviewHost.querySelector(".resume-sheet");
-    const sheetHeight = sheet ? sheet.offsetHeight : 1123;
-    // Compensate layout box height because CSS transform does not shrink flow height
-    el.previewScaleWrap.style.width = `${sheetWidth}px`;
-    el.previewScaleWrap.style.marginBottom = `${Math.round(sheetHeight * (scale - 1))}px`;
-    if (scale < 1) {
-      el.previewScaleWrap.style.marginLeft = `${Math.round((sheetWidth * (scale - 1)) / 2)}px`;
-      el.previewScaleWrap.style.marginRight = `${Math.round((sheetWidth * (scale - 1)) / 2)}px`;
-    } else {
-      el.previewScaleWrap.style.marginLeft = "0";
-      el.previewScaleWrap.style.marginRight = "0";
-    }
+  function applyGeneratedScale() {
+    if (el.generatedOverlay.hidden) return;
+    applySheetScale(el.generatedScroll, el.generatedScaleWrap, el.generatedPreviewHost, null);
   }
 
   /* ---------------- Section Navigation ---------------- */
@@ -704,6 +726,7 @@
     el.generatedOverlay.hidden = false;
     document.body.classList.add("modal-open");
     syncTemplateControls();
+    requestAnimationFrame(applyGeneratedScale);
     showToast("Resume generated! Choose a style or download as PDF.");
   }
 
@@ -1084,8 +1107,8 @@
       applyPreviewScale();
     });
 
-    // Sample & Clear
-    document.getElementById("btnLoadSample").addEventListener("click", () => {
+    // Sample & Clear (desktop + mobile quick actions)
+    const handleLoadSample = () => {
       const keepTemplate = state.template;
       const keepTheme = state.theme;
       state = createSampleState();
@@ -1094,9 +1117,8 @@
       renderAll();
       scheduleSave();
       showToast("Sample resume loaded — edit any detail to make it yours!");
-    });
-
-    document.getElementById("btnClearAll").addEventListener("click", () => {
+    };
+    const handleClearAll = () => {
       if (!confirm("Clear all entered resume details and start blank?")) return;
       const keepTemplate = state.template;
       const keepTheme = state.theme;
@@ -1106,7 +1128,13 @@
       renderAll();
       scheduleSave();
       showToast("Form cleared.");
-    });
+    };
+    document.getElementById("btnLoadSample").addEventListener("click", handleLoadSample);
+    document.getElementById("btnClearAll").addEventListener("click", handleClearAll);
+    const mobileSample = document.getElementById("btnLoadSampleMobile");
+    const mobileClear = document.getElementById("btnClearAllMobile");
+    if (mobileSample) mobileSample.addEventListener("click", handleLoadSample);
+    if (mobileClear) mobileClear.addEventListener("click", handleClearAll);
 
     // Generate Resume triggers
     ["btnGenerateTop", "btnGenerateBottom", "btnGenerateSticky"].forEach((id) => {
@@ -1136,10 +1164,12 @@
       }
     });
 
-    // Refit preview on resize
+    // Refit preview on resize / rotation
     window.addEventListener("resize", () => {
       if (el.generatedOverlay.hidden) {
         applyPreviewScale();
+      } else {
+        applyGeneratedScale();
       }
     });
   }

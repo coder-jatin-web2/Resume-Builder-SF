@@ -56,6 +56,42 @@ jobs:
             fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
           '
           npx cap add android
+          node -e '
+            const fs = require("fs");
+            const stylesPath = "android/app/src/main/res/values/styles.xml";
+            let xml = fs.readFileSync(stylesPath, "utf8");
+            const additions = [
+              "        <item name=\"android:statusBarColor\">#FFFFFF</item>",
+              "        <item name=\"android:windowLightStatusBar\">true</item>",
+              "        <item name=\"android:navigationBarColor\">#F3F7FD</item>",
+              "        <item name=\"android:windowLightNavigationBar\">true</item>"
+            ].join("\n");
+            if (xml.includes("AppTheme.NoActionBar")) {
+              xml = xml.replace(
+                /(<style name="AppTheme\.NoActionBar"[^>]*>)([\s\S]*?)(<\/style>)/,
+                (m, open, body, close) => open + body + "\n" + additions + "\n    " + close
+              );
+              fs.writeFileSync(stylesPath, xml, "utf8");
+            }
+            const v35Dir = "android/app/src/main/res/values-v35";
+            fs.mkdirSync(v35Dir, { recursive: true });
+            fs.writeFileSync(
+              v35Dir + "/styles.xml",
+              "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+              "<resources>\n" +
+              "    <style name=\"AppTheme.NoActionBar\" parent=\"Theme.AppCompat.DayNight.NoActionBar\">\n" +
+              "        <item name=\"windowActionBar\">false</item>\n" +
+              "        <item name=\"windowNoTitle\">true</item>\n" +
+              "        <item name=\"android:windowOptOutEdgeToEdgeEnforcement\">true</item>\n" +
+              "        <item name=\"android:statusBarColor\">#FFFFFF</item>\n" +
+              "        <item name=\"android:windowLightStatusBar\">true</item>\n" +
+              "        <item name=\"android:navigationBarColor\">#F3F7FD</item>\n" +
+              "        <item name=\"android:windowLightNavigationBar\">true</item>\n" +
+              "    </style>\n" +
+              "</resources>\n",
+              "utf8"
+            );
+          '
           npx cap sync android
 
       - name: Build Debug APK
