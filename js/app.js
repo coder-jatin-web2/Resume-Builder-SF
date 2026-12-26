@@ -770,7 +770,11 @@
 
       if (pdfBlob && cloud) {
         const uploadRes = await cloud.savePdfAndMetadata(state, pdfBlob, fileName);
-        cloud.downloadBlobLocally(pdfBlob, fileName);
+        if (typeof cloud.downloadPdfForDevice === "function") {
+          await cloud.downloadPdfForDevice(pdfBlob, fileName, uploadRes.storagePath);
+        } else {
+          cloud.downloadBlobLocally(pdfBlob, fileName);
+        }
 
         if (uploadRes.ok) {
           setSaveStatus("Cloud synced", "#059669");

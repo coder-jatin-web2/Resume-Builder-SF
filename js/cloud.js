@@ -246,6 +246,30 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
+  async function downloadPdfForDevice(pdfBlob, fileName, storagePath) {
+    const isCapacitorNative =
+      Boolean(global.Capacitor && typeof global.Capacitor.isNativePlatform === "function" && global.Capacitor.isNativePlatform()) ||
+      /;\s*wv\)/.test(navigator.userAgent || "");
+
+    if (isCapacitorNative && storagePath) {
+      const client = getClient();
+      if (client) {
+        try {
+          const { data, error } = await client.storage
+            .from(PDF_BUCKET)
+            .createSignedUrl(storagePath, 120, { download: fileName });
+          if (!error && data && data.signedUrl) {
+            window.open(data.signedUrl, "_blank") || (window.location.href = data.signedUrl);
+            return;
+          }
+        } catch (err) {
+          console.warn("Signed URL fallback failed:", err);
+        }
+      }
+    }
+    downloadBlobLocally(pdfBlob, fileName);
+  }
+
   global.ResumeCloud = {
     PDF_BUCKET,
     buildPdfFileName,
@@ -254,5 +278,6 @@
     generatePdfBlob,
     savePdfAndMetadata,
     downloadBlobLocally,
+    downloadPdfForDevice,
   };
 })(window);
