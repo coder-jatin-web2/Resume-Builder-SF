@@ -56,6 +56,9 @@ jobs:
             fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
           '
           npx cap add android
+
+      - name: Configure Android status bar and edge-to-edge safe areas
+        run: |
           node -e '
             const fs = require("fs");
             const stylesPath = "android/app/src/main/res/values/styles.xml";
@@ -92,14 +95,148 @@ jobs:
               "utf8"
             );
           '
+
+      - name: Apply custom ResumeStudio launcher icons
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          import os
+          from PIL import Image, ImageDraw
+
+          res_dir = "android/app/src/main/res"
+          base_icon = Image.open("icons/icon-512.png").convert("RGBA")
+          maskable = Image.open("icons/icon-maskable-512.png").convert("RGBA")
+
+          # Standard + adaptive densities
+          legacy_sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          fg_sizes = {
+              "mipmap-mdpi": 108,
+              "mipmap-hdpi": 162,
+              "mipmap-xhdpi": 216,
+              "mipmap-xxhdpi": 324,
+              "mipmap-xxxhdpi": 432,
+          }
+
+          for folder, sz in legacy_sizes.items():
+              out = os.path.join(res_dir, folder)
+              os.makedirs(out, exist_ok=True)
+              resized = base_icon.resize((sz, sz), Image.LANCZOS)
+              resized.save(os.path.join(out, "ic_launcher.png"), "PNG")
+
+              # Circular mask for ic_launcher_round
+              mask = Image.new("L", (sz, sz), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, sz - 1, sz - 1), fill=255)
+              round_img = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
+              round_img.paste(maskable.resize((sz, sz), Image.LANCZOS), (0, 0), mask)
+              round_img.save(os.path.join(out, "ic_launcher_round.png"), "PNG")
+
+          for folder, sz in fg_sizes.items():
+              out = os.path.join(res_dir, folder)
+              os.makedirs(out, exist_ok=True)
+              fg = maskable.resize((sz, sz), Image.LANCZOS)
+              fg.save(os.path.join(out, "ic_launcher_foreground.png"), "PNG")
+
+          # Match adaptive icon background color to ResumeStudio blue
+          bg_xml = os.path.join(res_dir, "values", "ic_launcher_background.xml")
+          with open(bg_xml, "w", encoding="utf-8") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#1D4ED8</color>\n</resources>\n')
+
+          print("Custom ResumeStudio launcher icons applied.")
+          PY
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Configure permanent release signing and auto versionCode
+        env:
+          RAW_KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          RAW_KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          if [ -z "$RAW_KS_B64" ] || [ -z "$RAW_KS_PASS" ]; then
+            echo "Missing ANDROID_KEYSTORE_BASE64 or ANDROID_KEYSTORE_PASSWORD secrets!"
+            exit 1
+          fi
+
+          KS_PASS="$(printf '%s' "$RAW_KS_PASS" | tr -d '\r\n')"
+          printf '%s' "$RAW_KS_B64" | tr -d '[:space:]' | base64 -d > android/app/resumestudio-release.p12
+
+          # Detect alias stored inside the PKCS#12 keystore (never log password)
+          KEY_ALIAS="$(keytool -list -keystore android/app/resumestudio-release.p12 -storetype PKCS12 -storepass "$KS_PASS" \
+            | awk -F',' '/PrivateKeyEntry/{print $1; exit}' | xargs)"
+          if [ -z "$KEY_ALIAS" ]; then
+            echo "Could not find a PrivateKeyEntry alias inside the keystore."
+            exit 1
+          fi
+          echo "Detected keystore entry alias successfully."
+
+          VERSION_CODE="$((100 + RUN_NUM))"
+          VERSION_NAME="1.0.${RUN_NUM}"
+          echo "Building ResumeStudio v${VERSION_NAME} (versionCode=${VERSION_CODE})"
+
+          printf 'storeFile=resumestudio-release.p12\nstoreType=PKCS12\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$KS_PASS" "$KEY_ALIAS" "$KS_PASS" > android/keystore.properties
+
+          node -e '
+            const fs = require("fs");
+            const path = "android/app/build.gradle";
+            let gradle = fs.readFileSync(path, "utf8");
+            const vCode = Number(process.env.RUN_NUM) + 100;
+            const vName = "1.0." + process.env.RUN_NUM;
+
+            gradle = gradle.replace(/versionCode\s+\d+/, "versionCode " + vCode);
+            gradle = gradle.replace(/versionName\s+"[^"]*"/, "versionName \"" + vName + "\"");
+
+            const signingBlock = [
+              "def keystorePropertiesFile = rootProject.file(\"keystore.properties\")",
+              "def keystoreProperties = new Properties()",
+              "if (keystorePropertiesFile.exists()) {",
+              "    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))",
+              "}",
+              ""
+            ].join("\n");
+
+            gradle = gradle.replace(/android\s*\{/, signingBlock + "\nandroid {");
+
+            const releaseSigning = [
+              "    signingConfigs {",
+              "        release {",
+              "            if (keystorePropertiesFile.exists()) {",
+              "                storeFile file(keystoreProperties[\"storeFile\"])",
+              "                storeType keystoreProperties[\"storeType\"]",
+              "                storePassword keystoreProperties[\"storePassword\"]",
+              "                keyAlias keystoreProperties[\"keyAlias\"]",
+              "                keyPassword keystoreProperties[\"keyPassword\"]",
+              "            }",
+              "        }",
+              "    }",
+              ""
+            ].join("\n");
+
+            gradle = gradle.replace(/buildTypes\s*\{/, releaseSigning + "\n    buildTypes {");
+            gradle = gradle.replace(
+              /(release\s*\{[\s\S]*?)(minifyEnabled\s*=?\s*false)/,
+              "$1signingConfig signingConfigs.release\n            $2"
+            );
+
+            fs.writeFileSync(path, gradle, "utf8");
+          '
+
+      - name: Build Signed Release APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../ResumeStudio.apk
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../ResumeStudio.apk
+
+      - name: Verify APK signature
+        run: |
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs ResumeStudio.apk | head -n 10
 
       - name: Upload ResumeStudio.apk artifact
         uses: actions/upload-artifact@v4
