@@ -44,7 +44,7 @@ jobs:
           node -e '
             const fs = require("fs");
             const cfg = {
-              appId: "com.resumestudio.app",
+              appId: "com.jatin.resumestudio",
               appName: "ResumeStudio",
               webDir: "www",
               android: { allowMixedContent: false }
@@ -240,6 +240,9 @@ jobs:
               "                storePassword keystoreProperties[\"storePassword\"]",
               "                keyAlias keystoreProperties[\"keyAlias\"]",
               "                keyPassword keystoreProperties[\"keyPassword\"]",
+              "                enableV1Signing true",
+              "                enableV2Signing true",
+              "                enableV3Signing true",
               "            }",
               "        }",
               "    }",
@@ -262,10 +265,11 @@ jobs:
           ./gradlew assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk ../ResumeStudio.apk
 
-      - name: Verify APK signature
+      - name: Verify APK signature and badging
         run: |
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
-          "$APKSIGNER" verify --print-certs ResumeStudio.apk | head -n 10
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs ResumeStudio.apk | head -n 20
+          "$BUILD_TOOLS/aapt2" dump badging ResumeStudio.apk | head -n 15
 
       - name: Upload ResumeStudio.apk artifact
         uses: actions/upload-artifact@v4
