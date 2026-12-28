@@ -12,7 +12,12 @@
       .trim()
       .replace(/[^a-zA-Z0-9]+/g, "_")
       .replace(/^_|_$/g, "");
-    const suffix = state.template === "plain" ? "Resume_Plain" : "Resume";
+    const suffix =
+      state.template === "plain"
+        ? "Resume_Plain"
+        : state.template === "academic"
+        ? "Resume_Academic"
+        : "Resume";
     return `${safeName || "My"}_${suffix}.pdf`;
   }
 
@@ -26,7 +31,7 @@
       phone: (p.phone || "").trim() || null,
       location: (p.location || "").trim() || null,
       template: state.template === "plain" ? "plain" : "colorful",
-      theme: state.theme || "ocean",
+      theme: state.template === "academic" ? "academic-navy" : state.theme || "ocean",
       paper_size: state.paperSize === "letter" ? "letter" : "a4",
       form_data: state,
     };
@@ -217,7 +222,7 @@
       storage_path: storagePath,
       file_size_bytes: pdfBlob.size || null,
       template: state.template === "plain" ? "plain" : "colorful",
-      theme: state.theme || "ocean",
+      theme: state.template === "academic" ? "academic-navy" : state.theme || "ocean",
       paper_size: state.paperSize === "letter" ? "letter" : "a4",
       snapshot_data: state,
     });

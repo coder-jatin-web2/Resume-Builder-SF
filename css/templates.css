@@ -646,6 +646,266 @@
 }
 
 /* =========================================================
+   TEMPLATE 3: ACADEMIC BLUE (Navy Centered Serif + Badges)
+   ========================================================= */
+.resume-academic {
+  --ra-navy: #0e2f80;
+  --ra-blue: #1e50b5;
+  --ra-line: #cbd6ea;
+
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding: 36px 42px 34px;
+  color: #182030;
+  background: #ffffff;
+  font-size: 12px;
+  line-height: 1.44;
+}
+
+.ra-header {
+  text-align: center;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ra-navy);
+  margin-bottom: 14px;
+}
+
+.ra-name {
+  font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+  font-size: 33px;
+  font-weight: 700;
+  color: var(--ra-navy);
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+.ra-subtitle {
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ra-navy);
+}
+
+.ra-contacts {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+}
+
+.ra-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px 18px;
+  font-size: 11px;
+  color: var(--ra-blue);
+}
+
+.ra-contact-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ra-contact-item:not(:last-child)::after {
+  content: "|";
+  position: absolute;
+  right: -11px;
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.ra-cicon {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ra-navy);
+  color: #ffffff;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ra-cicon svg {
+  width: 9.5px;
+  height: 9.5px;
+}
+
+.ra-section {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--ra-line);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ra-section:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.ra-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.6px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ra-navy);
+  margin-bottom: 7px;
+}
+
+.ra-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ra-navy);
+  color: #ffffff;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ra-body {
+  padding-left: 36px;
+}
+
+.ra-text {
+  font-size: 11.7px;
+  color: #1f2937;
+  line-height: 1.5;
+}
+
+.ra-entry {
+  margin-bottom: 10px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ra-entry:last-child {
+  margin-bottom: 0;
+}
+
+.ra-entry-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.ra-entry-title {
+  font-size: 12.4px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ra-entry-date {
+  font-size: 11.2px;
+  font-weight: 700;
+  color: var(--ra-navy);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ra-entry-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 11.4px;
+  font-style: italic;
+  color: #334155;
+  margin-top: 1px;
+}
+
+.ra-bullets {
+  margin: 4px 0 0 16px !important;
+  padding: 0 !important;
+  list-style: disc;
+}
+
+.ra-bullets li {
+  font-size: 11.4px;
+  color: #1f2937;
+  margin-bottom: 2.5px;
+  line-height: 1.44;
+}
+
+.ra-bullets li::marker {
+  color: var(--ra-navy);
+}
+
+.ra-skills-table {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ra-skill-row {
+  display: grid;
+  grid-template-columns: 165px 12px 1fr;
+  align-items: baseline;
+  font-size: 11.5px;
+  line-height: 1.42;
+}
+
+.ra-skill-label {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ra-skill-sep {
+  color: #94a3b8;
+  text-align: center;
+}
+
+.ra-skill-val {
+  color: #1f2937;
+}
+
+.ra-cert-list li {
+  margin-bottom: 5px;
+}
+
+.ra-cert-meta {
+  font-size: 11px;
+  color: #334155;
+  margin-top: 1.5px;
+}
+
+.ra-link {
+  color: var(--ra-blue);
+  font-weight: 500;
+}
+
+.ra-pipe {
+  color: #94a3b8;
+  margin: 0 5px;
+}
+
+.ra-profile-list li {
+  font-size: 11.4px;
+}
+
+.ra-profile-label {
+  display: inline-block;
+  min-width: 72px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.ra-profile-colon {
+  margin-right: 8px;
+  color: #475569;
+}
+
+/* =========================================================
    PRINT / PDF EXPORT RULES
    ========================================================= */
 #printContainer {

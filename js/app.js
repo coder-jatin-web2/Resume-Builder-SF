@@ -227,9 +227,12 @@
 
     el.paletteBar.hidden = !isColorful;
     el.genSwatchGroup.hidden = !isColorful;
-    el.ctaTemplateLabel.textContent = isColorful
-      ? "Modern Color selected"
-      : "Plain Classic (No Color) selected";
+    el.ctaTemplateLabel.textContent =
+      state.template === "academic"
+        ? "Academic Blue selected"
+        : isColorful
+        ? "Modern Color selected"
+        : "Plain Classic (No Color) selected";
     el.paperSizeSelect.value = state.paperSize || "a4";
 
     updatePageSizeCss();

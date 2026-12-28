@@ -140,7 +140,7 @@
           <div class="card-header">
             <div>
               <h2>Choose Resume Style</h2>
-              <p class="card-subtitle">Pick between a plain no-color resume or a modern colorful design. You can switch anytime.</p>
+              <p class="card-subtitle">Pick from 3 styles — plain no-color, modern colorful, or navy academic. Switch anytime.</p>
             </div>
           </div>
           <div class="template-picker" role="radiogroup" aria-label="Resume template selection">
@@ -167,8 +167,8 @@
               <span class="template-check" aria-hidden="true">✓</span>
             </label>
 
-            <label class="template-option selected" data-template-card="colorful">
-              <input type="radio" name="template" value="colorful" checked />
+            <label class="template-option" data-template-card="colorful">
+              <input type="radio" name="template" value="colorful" />
               <div class="mini-thumb mini-thumb-colorful" aria-hidden="true">
                 <div class="mt-sidebar">
                   <div class="mt-avatar"></div>
@@ -197,6 +197,34 @@
               </div>
               <span class="template-check" aria-hidden="true">✓</span>
             </label>
+
+            <label class="template-option selected" data-template-card="academic">
+              <input type="radio" name="template" value="academic" checked />
+              <div class="mini-thumb mini-thumb-academic" aria-hidden="true">
+                <div class="mt-ac-name"></div>
+                <div class="mt-ac-sub"></div>
+                <div class="mt-ac-rule"></div>
+                <div class="mt-ac-sec">
+                  <span class="mt-ac-dot"></span>
+                  <span class="mt-ac-head"></span>
+                </div>
+                <div class="mt-line mt-ac-indent"></div>
+                <div class="mt-line w80 mt-ac-indent"></div>
+                <div class="mt-ac-sec">
+                  <span class="mt-ac-dot"></span>
+                  <span class="mt-ac-head"></span>
+                </div>
+                <div class="mt-line mt-ac-indent w65"></div>
+              </div>
+              <div class="template-meta">
+                <div class="template-title-row">
+                  <strong>Academic Blue</strong>
+                  <span class="tag tag-navy">Navy Classic</span>
+                </div>
+                <p>Centered navy serif header with circular icon badges &amp; crisp rules.</p>
+              </div>
+              <span class="template-check" aria-hidden="true">✓</span>
+            </label>
           </div>
 
           <!-- Accent Palette Switcher (shown for Modern Color) -->
@@ -217,7 +245,7 @@
 
           <div class="photo-row">
             <div class="photo-preview" id="photoPreview">
-              <span id="photoInitials">JS</span>
+              <span id="photoInitials">JC</span>
               <img id="photoImg" alt="Profile preview" hidden />
             </div>
             <div class="photo-controls">
@@ -458,8 +486,9 @@
     <aside class="preview-pane" aria-label="Live resume preview">
       <div class="preview-toolbar">
         <div class="preview-switch" role="group" aria-label="Quick switch template">
-          <button type="button" class="switch-pill" data-quick-template="plain">Plain (No Color)</button>
-          <button type="button" class="switch-pill active" data-quick-template="colorful">Modern Color</button>
+          <button type="button" class="switch-pill" data-quick-template="plain">Plain</button>
+          <button type="button" class="switch-pill" data-quick-template="colorful">Modern Color</button>
+          <button type="button" class="switch-pill active" data-quick-template="academic">Academic Blue</button>
         </div>
         <div class="preview-right-tools">
           <div class="zoom-controls" aria-label="Preview zoom">
@@ -506,8 +535,9 @@
 
       <div class="gen-center">
         <div class="preview-switch preview-switch-lg" role="group" aria-label="Switch generated template">
-          <button type="button" class="switch-pill" data-gen-template="plain">Plain Classic (No Color)</button>
-          <button type="button" class="switch-pill active" data-gen-template="colorful">Modern Color</button>
+          <button type="button" class="switch-pill" data-gen-template="plain">Plain Classic</button>
+          <button type="button" class="switch-pill" data-gen-template="colorful">Modern Color</button>
+          <button type="button" class="switch-pill active" data-gen-template="academic">Academic Blue</button>
         </div>
         <div class="gen-swatches" id="genSwatchGroup" aria-label="Color theme"></div>
       </div>
